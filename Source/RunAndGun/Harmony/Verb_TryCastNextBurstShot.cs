@@ -51,14 +51,17 @@ namespace RunAndGun.Harmony
 
         public static Stance_Cooldown UpdateStance(Pawn_StanceTracker stanceTracker, Stance_Cooldown stance)
         {
-            if (stanceTracker.pawn.equipment?.Primary == null || stanceTracker.pawn.equipment.Primary.def.IsMeleeWeapon)
+            // Animals/mechs/despawned pawns can reach here with no tracker, equipment or verb; vanilla tolerates that, so must we.
+            var pawn = stanceTracker?.pawn;
+            var primary = pawn?.equipment?.Primary;
+            if (primary == null || primary.def == null || primary.def.IsMeleeWeapon || stance?.verb == null)
                 return stance;
 
-            if (stanceTracker.pawn.equipment.Primary == stance.verb.EquipmentSource ||
+            if (primary == stance.verb.EquipmentSource ||
                 stance.verb.EquipmentSource == null || stance.verb.EquipmentSource is Apparel)
             {
                 if ((((stanceTracker.curStance is Stance_RunAndGun) ||
-                      (stanceTracker.curStance is Stance_RunAndGun_Cooldown))) && stanceTracker.pawn.pather.Moving)
+                      (stanceTracker.curStance is Stance_RunAndGun_Cooldown))) && pawn.pather?.Moving == true)
                 {
                     return new Stance_RunAndGun_Cooldown(stance.ticksLeft, stance.focusTarg,
                         stance.verb);
@@ -94,14 +97,16 @@ namespace RunAndGun.Harmony
 
         public static void SetStanceRunAndGun(Pawn_StanceTracker stanceTracker, Stance_Cooldown stance)
         {
-            if (stanceTracker.pawn.equipment?.Primary == null || stanceTracker.pawn.equipment.Primary.def.IsMeleeWeapon)
+            var pawn = stanceTracker.pawn;
+            var primary = pawn?.equipment?.Primary;
+            if (primary == null || primary.def == null || primary.def.IsMeleeWeapon || stance?.verb == null)
             {
                 stanceTracker.SetStance(stance);
                 return;
             }
-            if (stanceTracker.pawn.equipment.Primary == stance.verb.EquipmentSource || stance.verb.EquipmentSource == null || stance.verb.EquipmentSource is Apparel)
+            if (primary == stance.verb.EquipmentSource || stance.verb.EquipmentSource == null || stance.verb.EquipmentSource is Apparel)
             {
-                if ((((stanceTracker.curStance is Stance_RunAndGun) || (stanceTracker.curStance is Stance_RunAndGun_Cooldown))) && stanceTracker.pawn.pather.Moving)
+                if ((((stanceTracker.curStance is Stance_RunAndGun) || (stanceTracker.curStance is Stance_RunAndGun_Cooldown))) && pawn.pather?.Moving == true)
                 {
                     stanceTracker.SetStance(new Stance_RunAndGun_Cooldown(stance.ticksLeft, stance.focusTarg, stance.verb));
                     return;
